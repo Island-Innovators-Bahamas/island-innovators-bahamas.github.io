@@ -44,6 +44,15 @@ Everything outside Tailwind (the brand lockups, galleries, accordions, lightbox)
 
 Photos live in `assets/images/photos/` and are resized to a 2000px long edge before being committed. Full-resolution camera files are far too large for a web page on Bahamian mobile data. Keep new photos under roughly 500 KB each.
 
+The pages load small WebP copies from `assets/images/photos/web/`, picked by screen size through `srcset`. After adding a photo, make its copies with:
+
+```bash
+pip install pillow
+python scripts/make_web_photos.py
+```
+
+Then give its `<img>` a `srcset` and `sizes` like the ones next to it, and commit the new files. If you replace a photo but keep its name, delete its old copies in `web/` first.
+
 Galleries use a CSS grid. A small script at the bottom of each gallery page stretches the last tile of any short row so rows stay flush, which means you can add or remove photos without the layout going ragged.
 
 ## Forms and tracking
