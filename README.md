@@ -2,9 +2,9 @@
 
 Live site: https://islandinnovatorsbahamas.com
 
-Island Innovators Bahamas is a youth initiative facilitating STEAM programs, workshops, and community events in Nassau, Bahamas.
+Island Innovators Bahamas is a youth organization facilitating STEAM programs, workshops, and community events in Nassau, Bahamas.
 
-This repository contains the source code for the initiative's official website.
+This repository contains the source code for the organization's official website.
 
 ## How it is hosted
 
