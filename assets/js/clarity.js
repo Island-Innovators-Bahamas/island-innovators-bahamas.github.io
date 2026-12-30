@@ -5,6 +5,16 @@
   window.__iibClarity = true;
 
   var WORKER_URL = 'https://iib-assistant.islandinnovatorsbahamas.workers.dev';
+
+  // Test mode: open any page with ?claritytest=on once on your own devices and
+  // your questions are logged as tests. ?claritytest=off turns it back off.
+  var TEST_MODE = false;
+  try {
+    var tm = new URLSearchParams(location.search).get('claritytest');
+    if (tm === 'on') localStorage.setItem('iibClarityTest', '1');
+    if (tm === 'off') localStorage.removeItem('iibClarityTest');
+    TEST_MODE = localStorage.getItem('iibClarityTest') === '1';
+  } catch (e) {}
   var OPENING = "Hi, I'm Clarity. Ask me about Island Innovators Bahamas, our past programs, or how to get involved.";
   var CHIPS = [
     { label: 'What is IIB?', q: 'What is Island Innovators Bahamas?' },
@@ -19,6 +29,7 @@
   '.iibc-panel{position:fixed;right:16px;bottom:72px;z-index:61;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 100px));display:none;flex-direction:column;background:#fff;color:#0A1628;border:1px solid rgba(10,22,40,.1);border-radius:14px;box-shadow:0 18px 50px rgba(10,22,40,.3);overflow:hidden;font-family:"DM Sans",system-ui,sans-serif}' +
   '.iibc-panel.iibc-open{display:flex}' +
   '.iibc-head{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,#1A3A6C,#0A1628);color:#F5F0E8;padding:12px 16px}' +
+  '.iibc-test{margin-left:8px;padding:2px 6px;border:1px solid rgba(245,240,232,.5);border-radius:3px;font-size:9px;letter-spacing:.14em}' +
   '.iibc-title{font-family:var(--iib-font,"Space Mono","Courier New",monospace);font-size:11px;letter-spacing:.2em;text-transform:uppercase}' +
   '.iibc-close{background:none;border:none;color:rgba(245,240,232,.8);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}' +
   '.iibc-thread{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;min-height:120px;scroll-behavior:smooth}' +
@@ -90,7 +101,7 @@
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Clarity, Island Innovators Bahamas assistant');
     panel.innerHTML =
-      '<div class="iibc-head"><span class="iibc-title">Clarity</span><button type="button" class="iibc-close" aria-label="Close Clarity">&times;</button></div>' +
+      '<div class="iibc-head"><span class="iibc-title">Clarity' + (TEST_MODE ? '<span class="iibc-test">Test mode</span>' : '') + '</span><button type="button" class="iibc-close" aria-label="Close Clarity">&times;</button></div>' +
       '<div class="iibc-thread" aria-live="polite"></div>' +
       '<div class="iibc-chips"></div>' +
       '<div class="iibc-row"><input class="iibc-input" type="text" autocomplete="off" aria-label="Ask a question" placeholder="Ask a question" /><button type="button" class="iibc-send">Ask</button></div>' +
@@ -145,7 +156,7 @@
       thread.scrollTop = thread.scrollHeight;
 
       var messages = history.concat([{ role: 'user', content: q }]);
-      fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: messages }) })
+      fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: messages, page: location.pathname, test: TEST_MODE }) })
         .then(function (r) { if (!r.ok) throw new Error('Worker ' + r.status); return r.json(); })
         .then(function (data) {
           if (data.error || !data.answer) throw new Error('Bad response');
